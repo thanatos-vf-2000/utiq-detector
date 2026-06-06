@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Utiq Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #2a2a3d;
+      --red: #ff3b5c;
+      --green: #00e5a0;
+      --orange: #ff8c42;
+      --blue: #4d9eff;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --dim: #3d3d5c;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Space Grotesk', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 380px; min-height: 200px; background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+    /* HEADER */
+    .header { display: flex; align-items: center; gap: 10px; padding: 13px 14px 11px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .logo { width: 30px; height: 30px; background: linear-gradient(135deg,#ff3b5c,#ff8c42); border-radius: 7px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; box-shadow:0 0 10px rgba(255,59,92,.35); }
+    .header-text h1 { font-size:12px; font-weight:600; }
+    .header-text p { font-size:9px; color:var(--muted); font-family:var(--mono); }
+    .v { margin-left:auto; font-size:9px; font-family:var(--mono); color:var(--dim); padding:2px 5px; border:1px solid var(--border); border-radius:3px; }
+
+    /* SITE */
+    .site-info { margin:10px 12px 6px; padding:7px 10px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; display:flex; align-items:center; gap:7px; overflow:hidden; }
+    .site-dot { width:5px; height:5px; border-radius:50%; background:var(--blue); flex-shrink:0; }
+    .site-url { font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* STATUS */
+    .status-card { margin:0 12px 10px; padding:12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); transition:all .3s; }
+    .status-card.clean   { border-color:rgba(0,229,160,.3);  background:rgba(0,229,160,.04); }
+    .status-card.detected{ border-color:rgba(255,59,92,.4);  background:rgba(255,59,92,.06); }
+    .status-card.blocked { border-color:rgba(0,229,160,.4);  background:rgba(0,229,160,.06); }
+    .status-header { display:flex; align-items:center; gap:10px; }
+    .status-icon { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+    .status-icon.clean    { background:rgba(0,229,160,.12); }
+    .status-icon.detected { background:rgba(255,59,92,.12); animation:pr 2s infinite; }
+    .status-icon.blocked  { background:rgba(0,229,160,.12); animation:pg 3s infinite; }
+    @keyframes pr { 0%,100%{box-shadow:0 0 0 0 rgba(255,59,92,.4)} 50%{box-shadow:0 0 0 5px rgba(255,59,92,0)} }
+    @keyframes pg { 0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,.3)} 50%{box-shadow:0 0 0 5px rgba(0,229,160,0)} }
+    .status-label { font-size:13px; font-weight:600; }
+    .status-label.clean    { color:var(--green); }
+    .status-label.detected { color:var(--red); }
+    .status-label.blocked  { color:var(--green); }
+    .status-sub { font-size:10px; color:var(--muted); margin-top:2px; font-family:var(--mono); }
+
+    /* BLOCK TOGGLE */
+    .block-section { margin:0 12px 10px; padding:11px 12px; background:var(--surface); border:1px solid var(--border); border-radius:9px; }
+    .block-row { display:flex; align-items:center; justify-content:space-between; }
+    .block-label { font-size:12px; font-weight:600; }
+    .block-sub { font-size:10px; color:var(--muted); margin-top:2px; font-family:var(--mono); }
+    .toggle { position:relative; width:42px; height:23px; cursor:pointer; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background:var(--border); border-radius:12px; transition:.3s; }
+    .slider::before { content:''; position:absolute; width:17px; height:17px; left:3px; top:3px; background:var(--muted); border-radius:50%; transition:.3s; }
+    .toggle input:checked + .slider { background:var(--green); box-shadow:0 0 8px rgba(0,229,160,.4); }
+    .toggle input:checked + .slider::before { transform:translateX(19px); background:#fff; }
+    .block-warning { margin-top:8px; padding:6px 8px; background:rgba(255,140,66,.1); border:1px solid rgba(255,140,66,.25); border-radius:5px; font-size:10px; color:var(--orange); display:none; }
+    .block-warning.visible { display:block; }
+
+    /* DETAILS */
+    .section { margin:0 12px 10px; }
+    .section-toggle { display:flex; align-items:center; gap:6px; cursor:pointer; padding:5px 0; color:var(--muted); font-size:10px; font-family:var(--mono); user-select:none; transition:color .2s; }
+    .section-toggle:hover { color:var(--text); }
+    .arrow { transition:transform .2s; display:inline-block; }
+    .section-toggle.open .arrow { transform:rotate(90deg); }
+    .count-badge { margin-left:auto; background:rgba(255,59,92,.2); color:var(--red); font-size:9px; padding:1px 5px; border-radius:3px; font-weight:700; }
+    .item-list { display:none; flex-direction:column; gap:3px; max-height:160px; overflow-y:auto; }
+    .item-list.open { display:flex; }
+    .item-list::-webkit-scrollbar { width:3px; }
+    .item-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+    .detail-item, .dynamic-item {
+      padding:6px 8px; background:var(--surface); border:1px solid var(--border); border-radius:5px;
+      display:flex; align-items:flex-start; gap:7px;
+    }
+    .detail-type { font-size:8px; font-family:var(--mono); font-weight:700; padding:2px 4px; border-radius:3px; white-space:nowrap; flex-shrink:0; }
+    .type-network_fetch,.type-network_xhr,.type-network_beacon { background:rgba(77,158,255,.15); color:var(--blue); }
+    .type-dom_script,.type-dom_script_inline { background:rgba(255,140,66,.15); color:var(--orange); }
+    .type-dom_iframe,.type-dom_pixel { background:rgba(255,59,92,.15); color:var(--red); }
+    .type-cname,.type-cname_chain { background:rgba(0,229,160,.15); color:var(--green); }
+    .detail-value { font-size:9px; font-family:var(--mono); color:var(--muted); word-break:break-all; line-height:1.4; flex:1; }
+    .blocked-badge { font-size:11px; flex-shrink:0; margin-left:auto; }
+
+    /* Dynamic domains section */
+    #dynamicSection { margin:0 12px 10px; padding:9px 10px; background:rgba(0,229,160,.04); border:1px solid rgba(0,229,160,.2); border-radius:7px; display:none; }
+    #dynamicSection h4 { font-size:10px; font-family:var(--mono); color:var(--green); margin-bottom:6px; }
+    .dynamic-item { background:rgba(0,229,160,.05); border-color:rgba(0,229,160,.15); }
+
+    /* ACTIONS */
+    .actions { display:flex; gap:6px; margin:0 12px 10px; }
+    .btn { flex:1; padding:7px; border:1px solid var(--border); background:var(--surface); color:var(--muted); border-radius:6px; font-family:var(--mono); font-size:10px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:4px; }
+    .btn:hover { background:var(--surface2); color:var(--text); border-color:var(--dim); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+
+    /* FOOTER */
+    .footer { padding:7px 12px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .footer-info { font-size:9px; font-family:var(--mono); color:var(--dim); }
+    .indicator { width:5px; height:5px; border-radius:50%; background:var(--dim); }
+    .indicator.active { background:var(--green); box-shadow:0 0 4px rgba(0,229,160,.5); }
+    .indicator.danger  { background:var(--red);   box-shadow:0 0 4px rgba(255,59,92,.5); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">🛡</div>
+  <div class="header-text">
+    <h1>Utiq Detector & Blocker</h1>
+    <p>Tracking Utiq + CNAME </p>
+  </div>
+  <span class="v">v1.0</span>
+</div>
+
+<div class="site-info">
+  <div class="site-dot"></div>
+  <span class="site-url" id="siteUrl">Loading...</span>
+</div>
+
+<div class="status-card" id="statusCard">
+  <div class="status-header">
+    <div class="status-icon" id="statusIcon">🔍</div>
+    <div>
+      <div class="status-label" id="statusLabel">Analysis...</div>
+      <div class="status-sub" id="statusSub">Checking requests and CNAME records...</div>
+    </div>
+  </div>
+</div>
+
+<div class="block-section">
+  <div class="block-row">
+    <div>
+      <div class="block-label">🚫 Block Utiq</div>
+      <div class="block-sub" id="blockStatus">Inactive - requests are being processed</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="blockToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="block-warning" id="blockWarning">
+    ⚠ Reload the page to block pending requests.
+  </div>
+</div>
+
+<!-- Dynamically blocked CNAME domains -->
+<div id="dynamicSection">
+  <h4>🔗 Domains blocked via CNAME</h4>
+  <div id="dynamicList" style="display:flex;flex-direction:column;gap:3px"></div>
+</div>
+
+<!-- Detection details -->
+<div class="section" id="detailsSection" style="display:none">
+  <div class="section-toggle" id="detailsToggle">
+    <span class="arrow">▶</span>
+    <span>Signals detected</span>
+    <span class="count-badge" id="detailsCount">0</span>
+  </div>
+  <div class="item-list" id="detailsList"></div>
+</div>
+
+<div class="actions">
+  <button class="btn" id="rescanBtn">🔄 Rescan</button>
+  <button class="btn" id="refreshBtn">↺ Reload page</button>
+</div>
+
+<div class="footer">
+  <span class="footer-info" id="footerInfo">Pending...</span>
+  <div class="indicator" id="indicator"></div>
+</div>
+
+<script src="src/popup.js"></script>
+</body>
+</html>

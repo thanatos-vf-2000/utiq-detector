@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||utiqcontent.com^",
+      "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "other", "media", "websocket", "stylesheet", "font", "ping"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||utiq.com^",
+      "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "other", "media", "websocket", "stylesheet", "font", "ping"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||utiq.net^",
+      "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "other", "media", "websocket", "stylesheet", "font", "ping"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||utiq.io^",
+      "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "other", "media", "websocket", "stylesheet", "font", "ping"]
+    }
+  }
+]
