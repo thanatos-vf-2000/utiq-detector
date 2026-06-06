@@ -33,6 +33,9 @@ Test avec renault.fr ou aufeminin.com : le plugin détectera les appels vers uti
 ## 🛡 Blocage
 Le toggle "Bloquer Utiq" utilise l'API declarativeNetRequest de Chrome (MV3) pour bloquer nativement les requêtes vers tous les domaines Utiq connus - sans proxy, directement au niveau du navigateur. Un badge change de couleur : rouge ⚠ si détecté, vert 🛡 si bloqué.
 
+## 🙌 Utiq consentements
+Il est possible de se rendre sur le site d'[Utiq](https://consenthub.utiq.com/)  (https://consenthub.utiq.com/)pour supprimer les accords de consentements et bloquer le traçage pour un an.
+
 ## 📘Exemples
 
 ### Utiq blocked enable

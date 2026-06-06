@@ -33,6 +33,9 @@ Test on renault.fr or aufeminin.com: the plugin will detect calls to utiqcontent
 ## 🛡 Block
 The "Block Utiq" toggle uses Chrome's declarativeNetRequest API (MV3) to natively block requests to all known Utiq domains-without a proxy, directly at the browser level. A badge changes color: red ⚠ if detected, green 🛡 if blocked.
 
+## 🙌 Utiq consentements
+You can visit the [Utiq](https://consenthub.utiq.com/) website (https://consenthub.utiq.com/) to revoke your consent and block tracking for one year.
+
 ## 📘Exemples
 
 ### Utiq blocked enable
