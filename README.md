@@ -16,6 +16,7 @@ Utiq - After Cookies, Your Carrier's Ad Tracking
 - Select the utiq-detector folder
 - Enable the extension
 - Enable blocking in `Utiq detector`
+- Optionally disable the Cloudflare DNS lookup toggle if you don't want the extension to query cloudflare-dns.com
 
 ## 🔍 What the plugin detects
 4 parallel detection methods:
@@ -32,6 +33,9 @@ Test on renault.fr or aufeminin.com: the plugin will detect calls to utiqcontent
 
 ## 🛡 Block
 The "Block Utiq" toggle uses Chrome's declarativeNetRequest API (MV3) to natively block requests to all known Utiq domains-without a proxy, directly at the browser level. A badge changes color: red ⚠ if detected, green 🛡 if blocked.
+
+## ☁ Cloudflare DNS lookup
+By default, the extension queries Cloudflare's DNS-over-HTTPS resolver (`cloudflare-dns.com`) to detect CNAME cloaking on the visited site. If you'd rather not have the extension make requests to Cloudflare, disable the "Cloudflare DNS lookup" toggle below "Block Utiq" in the popup. This takes effect immediately (no page reload needed) but disables CNAME-based detection - the plugin will still detect Utiq via direct URL patterns (network requests and DOM scan).
 
 ## 🙌 Utiq consentements
 You can visit the [Utiq](https://consenthub.utiq.com/) website (https://consenthub.utiq.com/) to revoke your consent and block tracking for one year.

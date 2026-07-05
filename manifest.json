@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Utiq Detector & Blocker",
-  "version": "1.0.0",
-  "description": "Detects and blocks the Utiq tracking service, including CNAME subdomains (for example: utiq.none.fr).",
+  "version": "1.1.0",
+  "description": "Detects and blocks the Utiq tracking service, including CNAME subdomains (for example: utiq.none.fr). Cloudflare DNS-over-HTTPS lookup for CNAME detection can be toggled on/off.",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",

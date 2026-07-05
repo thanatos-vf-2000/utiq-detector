@@ -25,6 +25,8 @@ const siteUrl        = $('siteUrl');
 const blockToggle    = $('blockToggle');
 const blockStatus    = $('blockStatus');
 const blockWarning   = $('blockWarning');
+const dohToggle      = $('dohToggle');
+const dohStatus      = $('dohStatus');
 const detailsSection = $('detailsSection');
 const detailsToggle  = $('detailsToggle');
 const detailsList    = $('detailsList');
@@ -47,7 +49,7 @@ function loadState() {
 }
 
 function renderState(state) {
-  const { detected, blockingEnabled, details = [], url, dynamicDomains = [] } = state;
+  const { detected, blockingEnabled, dohEnabled = false, details = [], url, dynamicDomains = [] } = state;
 
   // URL du site
   if (url) {
@@ -71,6 +73,10 @@ function renderState(state) {
   // Toggle blocage
   blockToggle.checked = blockingEnabled;
   updateBlockUI(blockingEnabled);
+
+  // Toggle recherche DNS Cloudflare
+  dohToggle.checked = dohEnabled;
+  updateDohUI(dohEnabled);
 
   // Détails des détections
   if (details.length > 0) {
@@ -155,6 +161,12 @@ function updateBlockUI(enabled) {
   blockWarning.classList.toggle('visible', enabled);
 }
 
+function updateDohUI(enabled) {
+  dohStatus.textContent = enabled
+    ? 'Active - CNAME resolved via cloudflare-dns.com'
+    : 'Inactive - no external DNS lookup';
+}
+
 // ============================================================
 // ÉVÉNEMENTS
 // ============================================================
@@ -164,6 +176,12 @@ blockToggle.addEventListener('change', () => {
       updateBlockUI(resp.blockingEnabled);
       setTimeout(loadState, 300);
     }
+  });
+});
+
+dohToggle.addEventListener('change', () => {
+  chrome.runtime.sendMessage({ type: 'TOGGLE_DOH' }, (resp) => {
+    if (resp) updateDohUI(resp.dohEnabled);
   });
 });
 

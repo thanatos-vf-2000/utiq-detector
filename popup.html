@@ -67,6 +67,9 @@
     .block-warning { margin-top:8px; padding:6px 8px; background:rgba(255,140,66,.1); border:1px solid rgba(255,140,66,.25); border-radius:5px; font-size:10px; color:var(--orange); display:none; }
     .block-warning.visible { display:block; }
 
+    /* DOH TOGGLE */
+    .doh-section { margin:0 12px 10px; padding:11px 12px; background:var(--surface); border:1px solid var(--border); border-radius:9px; }
+
     /* DETAILS */
     .section { margin:0 12px 10px; }
     .section-toggle { display:flex; align-items:center; gap:6px; cursor:pointer; padding:5px 0; color:var(--muted); font-size:10px; font-family:var(--mono); user-select:none; transition:color .2s; }
@@ -118,7 +121,7 @@
     <h1>Utiq Detector & Blocker</h1>
     <p>Tracking Utiq + CNAME </p>
   </div>
-  <span class="v">v1.0</span>
+  <span class="v">v1.1</span>
 </div>
 
 <div class="site-info">
@@ -149,6 +152,19 @@
   </div>
   <div class="block-warning" id="blockWarning">
     ⚠ Reload the page to block pending requests.
+  </div>
+</div>
+
+<div class="doh-section">
+  <div class="block-row">
+    <div>
+      <div class="block-label">☁ Cloudflare DNS lookup</div>
+      <div class="block-sub" id="dohStatus">Active - CNAME resolved via cloudflare-dns.com</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="dohToggle">
+      <span class="slider"></span>
+    </label>
   </div>
 </div>
 

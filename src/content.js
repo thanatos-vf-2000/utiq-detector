@@ -204,11 +204,18 @@
     }
   }
 
-  // Lance le scan DNS après chargement complet
+  // Lance le scan DNS après chargement complet,
+  // sauf si l'utilisateur a désactivé la recherche DNS Cloudflare
+  function maybeCheckDNS() {
+    chrome.storage.local.get({ dohEnabled: true }, ({ dohEnabled }) => {
+      if (dohEnabled) checkDNS();
+    });
+  }
+
   if (document.readyState === 'complete') {
-    checkDNS();
+    maybeCheckDNS();
   } else {
-    window.addEventListener('load', checkDNS);
+    window.addEventListener('load', maybeCheckDNS);
   }
 
   // ============================================================
@@ -218,7 +225,7 @@
     if (msg.type === 'RESCAN') {
       reported.clear();
       scanAll();
-      checkDNS();
+      maybeCheckDNS();
     }
   });
 

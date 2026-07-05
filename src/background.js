@@ -78,7 +78,7 @@ const tabState = {};
 chrome.runtime.onInstalled.addListener(async () => {
   const { blockingEnabled } = await chrome.storage.local.get({ blockingEnabled: false });
   await applyAllRules(blockingEnabled);
-  console.log('[Utiq] Installed v1.0. Blocking:', blockingEnabled);
+  console.log('[Utiq] Installed v1.1. Blocking:', blockingEnabled);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -210,12 +210,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const t = tabs[0];
         if (!t) return sendResponse({ detected: false, details: [], blockingEnabled: false });
         const state = tabState[t.id] || { detected: false, details: [] };
-        const { blockingEnabled } = await chrome.storage.local.get({ blockingEnabled: false });
+        const { blockingEnabled, dohEnabled } = await chrome.storage.local.get({ blockingEnabled: false, dohEnabled: false });
         const dynRules = await chrome.declarativeNetRequest.getDynamicRules();
         sendResponse({
           ...state,
           url: t.url,
           blockingEnabled,
+          dohEnabled,
           dynamicDomains: [...domainRuleMap.keys()],
           activeRuleCount: dynRules.length
         });
@@ -231,6 +232,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await applyAllRules(next);
         Object.keys(tabState).forEach(tid => updateBadge(parseInt(tid)));
         sendResponse({ blockingEnabled: next });
+      })();
+      return true;
+    }
+
+    case 'TOGGLE_DOH': {
+      (async () => {
+        const { dohEnabled } = await chrome.storage.local.get({ dohEnabled: false });
+        const next = !dohEnabled;
+        await chrome.storage.local.set({ dohEnabled: next });
+        sendResponse({ dohEnabled: next });
       })();
       return true;
     }

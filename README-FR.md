@@ -16,6 +16,7 @@ Utiq - Après les cookies, le suivi publicitaire par votre opérateur
 - Sélectionnez le dossier utiq-detector
 - Activer l'extension
 - Activer le blocage dans `Utiq detector`
+- Optionnel : désactiver le toggle de recherche DNS Cloudflare si vous ne souhaitez pas que l'extension interroge cloudflare-dns.com
 
 ## 🔍 Ce que le plugin détecte
 4 méthodes de détection en parallèle :
@@ -32,6 +33,9 @@ Test avec renault.fr ou aufeminin.com : le plugin détectera les appels vers uti
 
 ## 🛡 Blocage
 Le toggle "Bloquer Utiq" utilise l'API declarativeNetRequest de Chrome (MV3) pour bloquer nativement les requêtes vers tous les domaines Utiq connus - sans proxy, directement au niveau du navigateur. Un badge change de couleur : rouge ⚠ si détecté, vert 🛡 si bloqué.
+
+## ☁ Recherche DNS Cloudflare
+Par défaut, l'extension interroge le résolveur DNS-over-HTTPS de Cloudflare (`cloudflare-dns.com`) pour détecter le masquage CNAME sur le site visité. Si vous ne souhaitez pas que l'extension envoie des requêtes à Cloudflare, désactivez le toggle "Cloudflare DNS lookup" situé sous "Block Utiq" dans le popup. La modification est appliquée immédiatement (pas besoin de recharger la page), mais désactive la détection par CNAME - le plugin continuera à détecter Utiq via les autres méthodes (requêtes réseau directes et scan du DOM).
 
 ## 🙌 Utiq consentements
 Il est possible de se rendre sur le site d'[Utiq](https://consenthub.utiq.com/)  (https://consenthub.utiq.com/)pour supprimer les accords de consentements et bloquer le traçage pour un an.
